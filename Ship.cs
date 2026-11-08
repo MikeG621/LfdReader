@@ -137,7 +137,7 @@ namespace Idmr.LfdReader
 	///   #if (Type == 1)
 	///     /* 0x01 */ byte VertexCount
 	///     /* 0x02 */ VertexInfo[VertexCount]
-	///   #elseif (Type == 2 || (Type >= 0x11 && Type <= 0xFE)) // Line type of increasing thickness
+	///   #elseif (Type == 2 || (Type &gt;= 0x11 &amp;&amp; Type &lt;= 0xFE)) // Line type of increasing thickness
 	///     /* 0x01 */ VertexInfo[2]
 	///   #elseif (Type == 0xFF)
 	///     /* 0x01 */ int ClippingDistance
@@ -160,7 +160,7 @@ namespace Idmr.LfdReader
 	/// There isn't a defined length for the LOD arrays, rather the last LOD will have a <see cref="Crft.Lod.Distance">Distance</see> of <b>0x7FFFFFFF</b>.</para>
 	/// <para>In <i>LodMesh.MeshVertices</i>, if the top byte of a value is <b>0x7F</b> then it's repeating a previous vertex's value.
 	/// The repeat will match the sub-type (X-X, Y-Y, Z-Z) and the appropriate index is calculated with the bottom byte, right-shifted once, and subtracted from the current index.
-	/// E.g. if the current index is 5 and the Y value is 0x7F02, then it will be using MeshVertices[5 - (2 >> 1)].Y, or [4].Y.</para>
+	/// E.g. if the current index is 5 and the Y value is 0x7F02, then it will be using MeshVertices[5 - (2 &gt;&gt; 1)].Y, or [4].Y.</para>
 	/// <para><i>ShapeHeader.Offset</i> is a jump offset from the beginning of the ShapeHeader object, similar to LodHeader.Offset.</para>
 	/// <para><see cref="Crft.Lod.Shape.Type">Shape.Type</see> uses the bottom nibble for the number of vertices, top nibble for type as a bitfield. The first bit is IsTwoSided, the second bit is IsGouraudShaded.
 	/// <see cref="Crft.Lod.Shape.Data">Data</see> is length(3 + (numVertices* 2)).

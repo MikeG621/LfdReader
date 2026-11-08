@@ -57,8 +57,6 @@ namespace Idmr.LfdReader
 			public byte Unknown1 { get; internal set; }
 			/// <summary>At 0x3.</summary>
 			public byte Unknown2 { get; internal set; }
-			/// <summary>Gets the color indices.</summary>
-			//public ReadOnlyCollection<byte> ColorIndices { get; internal set; }
 			/// <summary>Gets the minimum value for the bounding box.</summary>
 			public Vertex16 MinimumBound { get; internal set; }
 			/// <summary>Gets the maximum value for the bounding box.</summary>
@@ -198,7 +196,7 @@ namespace Idmr.LfdReader
 			/// <summary>Represents the data used to define individual marks.</summary>
 			public class MarkInfo
 			{
-				/// <summary>Gets the format for <see cref="Data"/>.</summary>
+				/// <summary>Gets the format for the record.</summary>
 				public byte Type { get; internal set; }
 
 				/// <summary>If <see cref="Type"/> is <b>0xFF</b>, returns the distance beyond which Marks that follow will not be drawn.<br/>

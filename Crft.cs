@@ -97,12 +97,12 @@ namespace Idmr.LfdReader
 	/// Shape
 	/// {
 	///   /* 0x00 */ byte Type
-	///   #if (Type & 0xF == 2)
+	///   #if (Type &amp; 0xF == 2)
 	///		/* 0x01 */ byte LineRadius
 	///		/* 0x02 */ byte Unknown
 	///		/* 0x03 */ Line Edge
 	///	  #else
-	///	    /* 0x01 */ Line[Type & 0xF] Edges
+	///	    /* 0x01 */ Line[Type &amp; 0xF] Edges
 	///	  #endif
 	///				 byte[3] Unknown
 	/// }
@@ -138,7 +138,7 @@ namespace Idmr.LfdReader
 	///   #if (Type == 1)
 	///     /* 0x01 */ byte VertexCount
 	///     /* 0x02 */ VertexInfo[VertexCount]
-	///   #elseif (Type == 2 || (Type >= 0x11 && Type <= 0xFE)) // Line type of increasing thickness
+	///   #elseif (Type == 2 || (Type &gt;= 0x11 &amp;&amp; Type &lt;= 0xFE)) // Line type of increasing thickness
 	///     /* 0x01 */ VertexInfo[2]
 	///   #elseif (Type == 0xFF)
 	///     /* 0x01 */ int ClippingDistance
@@ -156,7 +156,7 @@ namespace Idmr.LfdReader
 	/// }
 	/// </code>
 	/// <para>The first <i>Length</i> value is the remaining data after that SHORT, so it will always be (<see cref="Resource.Length"/>-2). It's in effect "JumpToNextResource".
-	/// A couple basic values, the ShadingSets</br>
+	/// A couple basic values, the ShadingSets<br/>
 	/// The contents of the ShadingSets data isn't current known, but it's always a fixed size.
 	/// That said, original CRFT resources always have a <i>NumShadingSets</i> value of zero, this is primarily known from reverse-engineering efforts by others.</para>
 	/// 
@@ -169,7 +169,7 @@ namespace Idmr.LfdReader
 	/// 
 	/// <para>In <i>LodMesh.MeshVertices</i>, if the top byte of a value is <b>0x7F</b> then it's repeating a previous vertex's value.
 	/// The repeat will match the sub-type (X-X, Y-Y, Z-Z) and the appropriate index is calculated with the bottom byte, right-shifted once, and subtracted from the current index.
-	/// E.g. if the current index is 5 and the Y value is 0x7F02, then it will be using MeshVertices[5 - (2 >> 1)].Y, or [4].Y.</para>
+	/// E.g. if the current index is 5 and the Y value is 0x7F02, then it will be using MeshVertices[5 - (2 &gt;&gt; 1)].Y, or [4].Y.</para>
 	/// 
 	/// <para><i>ShapeHeader.Offset</i> is a jump offset from the beginning of the ShapeHeader object, similar to LodHeader.Offset.</para>
 	/// 

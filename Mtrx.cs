@@ -51,7 +51,7 @@ namespace Idmr.LfdReader
 	///   /* 0x04 */ short ZorRoll;
 	/// }</code>
 	/// <para>Matrix animates at 12 frames per second, so "trnfly1" is approximately 32 seconds, and the "cmbtfly*" resources are about 21 seconds. <see cref="Unk2"/> appears to always be <b>1</b>. <see cref="NumObjects"/> is the number of items being tracked by the matrix. In Training, it's a single track segment. For the combat chamber, it's a flight of 3 craft.</para>
-	/// <para>The first vectors in the Frame I believe are the camera positioning. The <see cref="Frame.Unk"/> vector doesn't appear to ever be used, and if for some reason <i>Unk2</i> isn't <b>1</b>, TIE only keeps the last entry of the array anyway.</para>
+	/// <para>The first vectors in the Frame I believe are the camera positioning. The <i>Frame.Unk</i> vector doesn't appear to ever be used, and if for some reason <i>Unk2</i> isn't <b>1</b>, TIE only keeps the last entry of the array anyway.</para>
 	/// <para>The <i>RotationMatrix</i> is a 3x3 transform matrix that's applied to the <i>Position</i> of the object.  Still sorting that out, as the the engine is using multiple coordinate systems which affects how the transform is applied.</para></example>
 	public class Mtrx : Resource
 	{
