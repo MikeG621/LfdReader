@@ -4,10 +4,13 @@
  * Licensed under the MPL v2.0 or later
  * 
  * Full notice in help/Idmr.LfdReader.chm
- * Version: 3.1
+ * Version: 3.1+
  */
 
 /* CHANGE LOG
+ * [NEW] Vector16.Normalize, Cross, and Dot
+ * [NEW] Shape.Centroid
+ * [NEW] Vertex16.Add, Subtract, and their operators
  * v3.1, 261107
  * [NEW] Added Vertex16.ToString and Vector16.ToStrings overrides
  * [NEW] Redid format, with Lines and Marking types
@@ -82,6 +85,13 @@ namespace Idmr.LfdReader
 					offset += 2;
 				}
 
+				internal Vertex16(short x, short y, short z)
+				{
+					X = x;
+					Y = y;
+					Z = z;
+				}
+
 				/// <summary>Gets the X value.</summary>
 				public short X { get; internal set; }
 				/// <summary>Gets the Y value.</summary>
@@ -112,20 +122,60 @@ namespace Idmr.LfdReader
 				/// <summary>Returns a string that represents the current object.</summary>
 				/// <returns>A string formatted as "({X} {Y} {Z})".</returns>
 				public override string ToString() => $"({X} {Y} {Z})";
+
+				/// <summary>Adds two vertices coordinates.</summary>
+				/// <param name="left">First term.</param>
+				/// <param name="right">Second term.</param>
+				/// <returns>The summed total.</returns>
+				public static Vertex16 Add(Vertex16 left, Vertex16 right) => new Vertex16((short)(left.X + right.X), (short)(left.Y + right.Y), (short)(left.Z + right.Z));
+
+				/// <summary>Subtracts two vertices coordinates.</summary>
+				/// <param name="left">First term.</param>
+				/// <param name="right">Second term.</param>
+				/// <returns>The difference.</returns>
+				public static Vertex16 Subtract(Vertex16 left, Vertex16 right) => new Vertex16((short)(left.X - right.X), (short)(left.Y - right.Y), (short)(left.Z - right.Z));
+
+				public static Vertex16 operator +(Vertex16 left, Vertex16 right) => Add(left, right);
+				public static Vertex16 operator -(Vertex16 left, Vertex16 right) => Subtract(left, right);
 			}
 
 			/// <summary>Represents a direction in 3D space.</summary>
-			/// <remarks>This is a derived class, only adds the <see cref="Magnitude"/> calculation to the inherited <see cref="Vertex16"/>.</remarks>
+			/// <remarks>Effectively same as <see cref="Vertex16"/>, but adds appropriate vector calculations.</remarks>
 			public class Vector16 : Vertex16
 			{
 				internal Vector16(byte[] raw, ref int offset) : base(raw, ref offset) { }
 
+				internal Vector16(short x, short y, short z) : base(x, y, z) { }
+
 				/// <summary>Gets the RSS length of the vector.</summary>
 				public short Magnitude => (short)Math.Sqrt(X * X + Y * Y + Z * Z);
+
+				/// <summary>Normalizes the vector to a length of 0xFFFF.</summary>
+				/// <remarks>Models use 0xFFFF as their normal length, since a Magnitude of 1 isn't possible off-axis using int16 components.</remarks>
+				public void Normalize()
+				{
+					X = (short)(X * 0xFFFF / Magnitude);
+					Y = (short)(Y * 0xFFFF / Magnitude);
+					Z = (short)(Z * 0xFFFF / Magnitude);
+				}
 
 				/// <summary>Returns a string that represents the current object.</summary>
 				/// <returns>A string formatted as "({X} {Y} {Z}) Mag: {Magnitude}".</returns>
 				public override string ToString() => base.ToString() + " Mag: " + Magnitude;
+
+				/// <summary>Calculates the cross product of two vectors</summary>
+				/// <returns>The cross product.</returns>
+				static public Vector16 Cross(Vector16 v1, Vector16 v2)
+				{
+					short x = (short)(v1.Y * v2.Z - v1.Z * v2.Y);
+					short y = (short)(v1.Z * v2.X - v1.X * v2.Z);
+					short z = (short)(v1.X * v2.Y - v1.Y * v2.X);
+					return new Vector16(x, y, z);
+				}
+
+				/// <summary>Calculates the dot product of two vectors.</summary>
+				/// <returns>The dot product.</returns>
+				static public int Dot(Vector16 v1, Vector16 v2) => v1.X * v2.X + v1.Y * v2.Y + v1.Z * v2.Z;
 			}
 
 			/// <summary>Represents a single line or face within the mesh.</summary>
@@ -155,6 +205,9 @@ namespace Idmr.LfdReader
 				public short Unknown2 { get; internal set; }
 				/// <summary>Gets the lines made up of vertex pairs from <see cref="Data"/>.</summary>
 				public ReadOnlyCollection<Line> Lines { get; internal set; }
+				/// <summary>Gets the geometric center of the shape.</summary>
+				/// <remarks>Entirely calculated, not a part of the format.</remarks>
+				public Vertex16 Centroid { get; internal set; }
 			}
 
 			/// <summary>Represents a single line within a mesh</summary>

@@ -4,10 +4,11 @@
  * Licensed under the MPL v2.0 or later
  * 
  * Full notice in help/Idmr.LfdReader.chm
- * Version: 3.0
+ * Version: 3.0+
  */
 
 /* CHANGE LOG
+ * [ADD] Disposable
  * v3.0, 260821
  * [ADD] Name
  * v2.5.2, 260517
@@ -31,13 +32,14 @@ using System.IO;
 namespace Idmr.LfdReader
 {
 	/// <summary>Object to manage LFD resource files.</summary>
-	public class LfdFile
+	public class LfdFile : IDisposable
 	{
 		Rmap _rmp = null;
 		static readonly string _cockpitRmapErrorMessage = "Cockpit LFDs do not contain RMAPs";
 
 		string _tempPath => FilePath + ".tmp";
 		LfdCategory _lfdCategory = LfdCategory.Normal;
+		bool _disposed;
 
 		/// <summary>Preset Lfd structures.</summary>
 		public enum LfdCategory : byte {
@@ -77,8 +79,11 @@ namespace Idmr.LfdReader
 		#region public methods
 		/// <summary>Initializes <see cref="Rmap"/> using the contents of the LfdFile. If Rmap is already defined, it is updated.</summary>
 		/// <remarks>Processes individual <see cref="Resource.EncodeResource"/> functions, thus updating all <see cref="Resource.RawData"/> properties.</remarks>
+		/// <exception cref="ArgumentException">File is a <see cref="LfdCategory.Cockpit"/> type.</exception>
+		/// <exception cref="ObjectDisposedException">Attempted to update after disposal.</exception>
 		public void CreateRmap()
 		{
+			if (_disposed) throw new ObjectDisposedException("LfdFile: " + Name);
 			if (_lfdCategory == LfdCategory.Cockpit) throw new ArgumentException(_cockpitRmapErrorMessage);
 
 			string name = null;
@@ -100,8 +105,11 @@ namespace Idmr.LfdReader
 
 		/// <summary>Writes the file to disk.</summary>
 		/// <exception cref="Common.SaveFileException">An error occured, file remains unchanged.</exception>
+		/// <exception cref="ObjectDisposedException">Attempted to write after disposal.</exception>
 		public void Write()
 		{
+			if (_disposed) throw new ObjectDisposedException("LfdFile: " + Name);
+
 			System.Diagnostics.Debug.WriteLine("Encoding Lfd...");
 			if (_rmp != null) CreateRmap();
 			else encodeResources();
@@ -247,5 +255,30 @@ namespace Idmr.LfdReader
                 return false;
             }
         }
+
+		#region IDisposable members
+		/// <summary>Clean up any resources being used.</summary>
+		/// <param name="disposing"><see langword="true"/> if managed resources should be disposed; otherwise, <see langword="false"/>.</param>
+		protected virtual void Dispose(bool disposing)
+		{
+			if (_disposed) return;
+
+			if (disposing)
+			{
+				_rmp?.Dispose();
+				for (int i = 0; i < Resources.Count; i++) Resources[i].Dispose();
+				Resources.Clear();
+			}
+			_rmp = null;
+			Resources = null;
+			_disposed = true;
+		}
+
+		public void Dispose()
+		{
+			Dispose(disposing: true);
+			GC.SuppressFinalize(this);
+		}
+		#endregion
 	}
 }

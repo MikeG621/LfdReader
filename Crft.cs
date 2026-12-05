@@ -4,10 +4,11 @@
  * Licensed under the MPL v2.0 or later
  * 
  * Full notice in help/Idmr.LfdReader.chm
- * Version: 3.1
+ * Version: 3.1+
  */
 
 /* CHANGE LOG
+ * [FIX] Fixed how lines are read from Shapes
  * v3.1, 261107
  * [UPD] Redid types and now reads all data, fully defined
  * v3.0, 260821
@@ -19,11 +20,11 @@
  * [NEW] Created
  */
 
+using Idmr.Common;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
-using Idmr.Common;
 
 namespace Idmr.LfdReader
 {
@@ -101,16 +102,23 @@ namespace Idmr.LfdReader
 	///		/* 0x01 */ byte LineRadius
 	///		/* 0x02 */ byte Unknown
 	///		/* 0x03 */ Line Edge
+	///     /* 0x05 */ byte[3] Unknown
 	///	  #else
-	///	    /* 0x01 */ Line[Type &amp; 0xF] Edges
+	///     /* 0x01 */ byte Unknown
+	///	    /* 0x01 */ EndPoint[Type &amp; 0xF + 1] Vertices
 	///	  #endif
-	///				 byte[3] Unknown
 	/// }
 	/// 
 	/// Line (size 0x02)
 	/// {
 	///		/* 0x00 */ byte Vertex1ID
 	///		/* 0x01 */ byte Vertex2ID
+	/// }
+	///
+	/// EndPoint (size 0x02)
+	/// {
+	///     /* 0x00 */ byte Unknown
+	///     /* 0x01 */ byte VertexID
 	/// }
 	/// 
 	/// UnkShapeData (size 0x3)
@@ -175,8 +183,8 @@ namespace Idmr.LfdReader
 	/// 
 	/// <para><i>Shape.Type</i> uses the bottom nibble for the number of lines, top nibble as a bitfield. The first bit is <see cref="Lod.Shape.IsTwoSided"/>, the second bit is <see cref="Lod.Shape.IsGouraudShaded"/>.
 	/// The contents of the Shape aside from the Type can be considered as byte[3 + (numLines* 2)] (referred to here as "Data").
-	/// If the number of vertices is 2, then Data is structured as the thickness of the Line, an unk value, and then the line itself in Data[2] and Data[3].
-	/// Otherwise, it's simply an array of Lines, with the vertex indexes defined in Data[i * 2] and Data[i * 2 + 1].  Regardless of which Data format is used, it's followed by three unknown bytes.</para>
+	/// If the number of vertices is 2, then Data is structured as the thickness of the Line, an unk value, and then the line itself in Data[2] and Data[3], followed by a few extra bytes.
+	/// Otherwise, it's simply an array of Endpoints, with the vertex index defined in Data[2 + i * 2]. There's an extra Endpoint than the count, which is a repeat of the first one, allowing a simple loop to read the second vertex of the line at Data[4 + i * 2].  Previous documention has treated the bonus Endpoint as unknowns.</para>
 	/// 
 	/// <para>After that there's some Unknown data which appears to be a byte and short and is read in as such, but only if <i>LodMesh.Signature</i> is not <b>0x81</b>.
 	/// The first byte *appears* to be a ShapeIndex, though it's not always in order. That said, since its current purpose isn't known, they're read in order instead of being read into the Shape they *might* be referring to.
@@ -388,12 +396,39 @@ namespace Idmr.LfdReader
 						shapes[s].Data = Array.AsReadOnly(data);
 
                         byte shapeVertexCount = (byte)(shapes[s].Type & 0xF);
-                        Lod.Line[] lines = new Lod.Line[shapeVertexCount / 2];	// TODO: possibly bug, need to verify this
+                        Lod.Line[] lines;
 						if (shapeVertexCount == 2)
+						{
+							lines = new Lod.Line[1];
 							lines[0] = new Lod.Line(shapes[s].Data[2], shapes[s].Data[3]);
+							var v1 = lod.MeshVertices[lines[0].Vertex1];
+							var v2 = lod.MeshVertices[lines[0].Vertex2];
+							shapes[s].Centroid = new Lod.Vertex16((short)((v1.X + v2.X) / 2), (short)((v1.Y + v2.Y) / 2), (short)((v1.Z + v2.Z) / 2));
+						}
 						else
+						{
+							lines = new Lod.Line[shapeVertexCount];
 							for (int ln = 0; ln < lines.Length; ln++)
-								lines[ln] = new Lod.Line(shapes[s].Data[ln * 2], shapes[s].Data[(ln + 1) * 2]);	// TODO: probably bug, need to verify
+								lines[ln] = new Lod.Line(shapes[s].Data[2 + ln * 2], shapes[s].Data[4 + ln * 2]);
+							// centroid calcs
+							// Note: the 0.5 in area calc cancels out entirely, center 1/3 factored out
+							var v0 = lod.MeshVertices[lines[0].Vertex1];
+							int atot = 0;
+							int cx = 0, cy = 0, cz = 0;
+							for (int i = 1; i < shapeVertexCount - 1; i++)
+							{
+								var vi = lod.MeshVertices[lines[i].Vertex1];
+								var vi2 = lod.MeshVertices[lines[i + 1].Vertex1];
+								short ai = Lod.Vector16.Cross((Lod.Vector16)(vi - v0), (Lod.Vector16)(vi2 - v0)).Magnitude;
+								atot += ai;
+								var vsum = (v0 + vi + vi2);
+								cx += ai * vsum.X;
+								cy += ai * vsum.Y;
+								cz += ai * vsum.Z;
+							}
+							atot *= 3;
+							shapes[s].Centroid = new Lod.Vertex16((short)(cx / atot), (short)(cy / atot), (short)(cz / atot));
+						}
 						shapes[s].Lines = Array.AsReadOnly(lines);
                     }
 					if (lod.Signature != 0x81)

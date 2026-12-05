@@ -4,10 +4,11 @@
  * Licensed under the MPL v2.0 or later
  * 
  * Full notice in help/Idmr.LfdReader.chm
- * Version: 3.0
+ * Version: 3.0+
  */
 
 /* CHANGE LOG
+ * [FIX] NumberOfColors was -1 instead of +1. Also changed to short so it can equal 256
  * v3.0, 260821
  * [UPD] Palette OBS'd in favor of a ConvertToPalette overload
  * [UPD] IndexRotator renamed to just Rotator
@@ -236,7 +237,7 @@ namespace Idmr.LfdReader
 			}
 		}
 		/// <summary>Gets the total number of colors defined in the resource.</summary>
-		public byte NumberOfColors => (byte)(_endIndex - _startIndex - 1);
+		public short NumberOfColors => (short)(_endIndex - _startIndex + 1);
 		/// <summary>Gets the indexer for the colors.</summary>
 		/// <remarks>Unused colors are <see cref="Color.Transparent"/>.</remarks>
 		public ColorIndexer Entries => _colorIndexer;

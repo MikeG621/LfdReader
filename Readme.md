@@ -8,6 +8,14 @@ Author: [Michael Gaisser](mailto:mjgaisser@gmail.com)
 Library for editing LucasArts *.LFD resource files.
 
 ## Latest Release
+#### WIP
+- (CRFT) Fixed how lines are read from Shapes.
+- (CRFT) Added `Vertex16.Add()`, `.Subtract()` and matching operators.
+- (CRFT) Added `Vector16.Normalize()`, `.Cross()`, and `.Dot()`.
+- (CRFT) Added `Shape.Centroid` that's calculated during load.
+- (PLTT) Fixed `NumberOfColors` (was using -1 instead of +1).  Also changed to short so it can equal 256.
+- (LfdFile) Implemented `IDisposable`.
+
 #### 3.1, 07 Nov 2026
 - (CPLX) Fixed an issue causing bad negative values, distoring the wireframe [Issue [YOGEME #142](https://github.com/MikeG621/YOGEME/issues/142)].
 - (CRFT, CPLX, SHIP) Added `Vertex16.ToString()` and `Vector16.ToString` overrides.

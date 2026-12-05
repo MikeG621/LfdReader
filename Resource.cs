@@ -84,9 +84,9 @@ namespace Idmr.LfdReader
 			Bmap = 0x50414D42,
 			/// <summary>Image format.</summary>
 			Btmp = 0x504D5442,
-			/// <summary>Legacy mesh data (Mac port).</summary>
+			/// <summary>Legacy mesh data (Mac port and XW remastered).</summary>
 			Cplx = 0x584c5043,
-			/// <summary>Legacy mesh data (XW).</summary>
+			/// <summary>Legacy mesh data (XW classic).</summary>
 			Crft = 0x54465243,
 			/// <summary>Image format, similar to Delt?</summary>
 			Cust = 0x54535543,
@@ -111,7 +111,7 @@ namespace Idmr.LfdReader
 			/// <summary>File structure map.</summary>
 			Rmap = 0x50414D52,
 			// TABL?
-			/// <summary>Mesh data.</summary>
+			/// <summary>Legacy mesh data (TIE).</summary>
 			Ship = 0x50494853,
 			/// <summary>Strings.</summary>
 			Text = 0x54584554,
