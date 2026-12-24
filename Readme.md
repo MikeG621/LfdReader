@@ -11,8 +11,9 @@ Library for editing LucasArts *.LFD resource files.
 #### WIP
 - (CRFT) Fixed how lines are read from Shapes.
 - (CRFT) Added `Vertex16.Add()`, `.Subtract()` and matching operators.
-- (CRFT) Added `Vector16.Normalize()`, `.Cross()`, and `.Dot()`.
+- (CRFT) Added `Vertex16.Clone()`.
 - (CRFT) Added `Shape.Centroid` that's calculated during load.
+- (CRFT) Added `GetMaxSpan()`.
 - (PLTT) Fixed `NumberOfColors` (was using -1 instead of +1).  Also changed to short so it can equal 256.
 - (LfdFile) Implemented `IDisposable`.
 

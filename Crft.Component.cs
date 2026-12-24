@@ -8,7 +8,7 @@
  */
 
 /* CHANGE LOG
- * [NEW] Vector16.Normalize, Cross, and Dot
+ * [NEW] Vector16.Cross
  * [NEW] Shape.Centroid
  * [NEW] Vertex16.Add, Subtract, and their operators
  * v3.1, 261107
@@ -137,6 +137,8 @@ namespace Idmr.LfdReader
 
 				public static Vertex16 operator +(Vertex16 left, Vertex16 right) => Add(left, right);
 				public static Vertex16 operator -(Vertex16 left, Vertex16 right) => Subtract(left, right);
+
+				public Vertex16 Clone() => new Vertex16(X, Y, Z);
 			}
 
 			/// <summary>Represents a direction in 3D space.</summary>
@@ -149,15 +151,6 @@ namespace Idmr.LfdReader
 
 				/// <summary>Gets the RSS length of the vector.</summary>
 				public short Magnitude => (short)Math.Sqrt(X * X + Y * Y + Z * Z);
-
-				/// <summary>Normalizes the vector to a length of 0xFFFF.</summary>
-				/// <remarks>Models use 0xFFFF as their normal length, since a Magnitude of 1 isn't possible off-axis using int16 components.</remarks>
-				public void Normalize()
-				{
-					X = (short)(X * 0xFFFF / Magnitude);
-					Y = (short)(Y * 0xFFFF / Magnitude);
-					Z = (short)(Z * 0xFFFF / Magnitude);
-				}
 
 				/// <summary>Returns a string that represents the current object.</summary>
 				/// <returns>A string formatted as "({X} {Y} {Z}) Mag: {Magnitude}".</returns>
@@ -172,10 +165,6 @@ namespace Idmr.LfdReader
 					short z = (short)(v1.X * v2.Y - v1.Y * v2.X);
 					return new Vector16(x, y, z);
 				}
-
-				/// <summary>Calculates the dot product of two vectors.</summary>
-				/// <returns>The dot product.</returns>
-				static public int Dot(Vector16 v1, Vector16 v2) => v1.X * v2.X + v1.Y * v2.Y + v1.Z * v2.Z;
 			}
 
 			/// <summary>Represents a single line or face within the mesh.</summary>
@@ -189,7 +178,7 @@ namespace Idmr.LfdReader
 				/// <summary>Gets the Shape's Type.</summary>
 				public byte Type { get; internal set; }
                 /// <summary>Gets the data array.</summary>
-                /// <remarks>Length is (Type &amp; 0x0F)*2 + 3. The array of pairs are Vertex indices, the remaining 3 are unknown.</remarks>
+                /// <remarks>Length is (Type &amp; 0x0F)*2 + 3.</remarks>
 				public ReadOnlyCollection<byte> Data { get; internal set; }
 				/// <summary>Gets if the Shape is double-sided.</summary>
 				/// <remarks>Top bit of <see cref="Type"/>, if <see langword="false"/> then the shape is single-sided.</remarks>

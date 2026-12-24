@@ -9,6 +9,7 @@
 
 /* CHANGE LOG
  * [FIX] Fixed how lines are read from Shapes
+ * [NEW] GetMaxSpan()
  * v3.1, 261107
  * [UPD] Redid types and now reads all data, fully defined
  * v3.0, 260821
@@ -421,7 +422,7 @@ namespace Idmr.LfdReader
 								var vi2 = lod.MeshVertices[lines[i + 1].Vertex1];
 								short ai = Lod.Vector16.Cross((Lod.Vector16)(vi - v0), (Lod.Vector16)(vi2 - v0)).Magnitude;
 								atot += ai;
-								var vsum = (v0 + vi + vi2);
+								var vsum = v0 + vi + vi2;
 								cx += ai * vsum.X;
 								cy += ai * vsum.Y;
 								cz += ai * vsum.Z;
@@ -502,6 +503,29 @@ namespace Idmr.LfdReader
 				}
 			}
 			Components = Array.AsReadOnly(components);
+		}
+
+		/// <summary>Get the maximum orthogonal width of the model.</summary>
+		/// <returns>The difference of the maximum and minimum bounds for either X, Y, or Z.</returns>
+		public int GetMaxSpan()
+		{
+			short maxX = 0, maxY = 0, maxZ = 0, minX = 0, minY = 0, minZ = 0;
+			foreach (var c in Components)
+				foreach (var l in c.Lods)
+				{
+					if (l.MaximumBound.X > maxX) maxX = l.MaximumBound.X;
+					if (l.MaximumBound.Y > maxY) maxY = l.MaximumBound.Y;
+					if (l.MaximumBound.Z > maxZ) maxZ = l.MaximumBound.Z;
+					if (l.MinimumBound.X < minX) minX = l.MinimumBound.X;
+					if (l.MinimumBound.Y < minY) minY = l.MinimumBound.Y;
+					if (l.MinimumBound.Z < minZ) minZ = l.MinimumBound.Z;
+				}
+			int maxSpan = maxX - minX;
+			int t = maxY - minY;
+			if (t > maxSpan) maxSpan = t;
+			t = maxZ - minZ;
+			if (t > maxSpan) maxSpan = t;
+			return maxSpan;
 		}
 		#endregion public methods
 
