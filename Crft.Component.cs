@@ -8,6 +8,8 @@
  */
 
 /* CHANGE LOG
+ * [NEW] Vertex.AsVector
+ * [FIX] Magnitude overflows
  * [NEW] Vector16.Cross
  * [NEW] Shape.Centroid
  * [NEW] Vertex16.Add, Subtract, and their operators
@@ -138,6 +140,7 @@ namespace Idmr.LfdReader
 				public static Vertex16 operator +(Vertex16 left, Vertex16 right) => Add(left, right);
 				public static Vertex16 operator -(Vertex16 left, Vertex16 right) => Subtract(left, right);
 
+				public Vector16 AsVector() => new Vector16(X, Y, Z);
 				public Vertex16 Clone() => new Vertex16(X, Y, Z);
 			}
 
@@ -150,7 +153,16 @@ namespace Idmr.LfdReader
 				internal Vector16(short x, short y, short z) : base(x, y, z) { }
 
 				/// <summary>Gets the RSS length of the vector.</summary>
-				public short Magnitude => (short)Math.Sqrt(X * X + Y * Y + Z * Z);
+				public short Magnitude
+				{
+					get
+					{
+						var mag = Math.Round(Math.Sqrt((float)X * X + Y * Y + Z * Z));
+						// the cast prevents int overflows that would cause NaN in Sqrt(), then Mag = 0
+						if (mag > short.MaxValue) return short.MaxValue;
+						return (short)mag;
+					}
+				}
 
 				/// <summary>Returns a string that represents the current object.</summary>
 				/// <returns>A string formatted as "({X} {Y} {Z}) Mag: {Magnitude}".</returns>
@@ -160,10 +172,15 @@ namespace Idmr.LfdReader
 				/// <returns>The cross product.</returns>
 				static public Vector16 Cross(Vector16 v1, Vector16 v2)
 				{
-					short x = (short)(v1.Y * v2.Z - v1.Z * v2.Y);
-					short y = (short)(v1.Z * v2.X - v1.X * v2.Z);
-					short z = (short)(v1.X * v2.Y - v1.Y * v2.X);
-					return new Vector16(x, y, z);
+					int x = v1.Y * v2.Z - v1.Z * v2.Y;
+					int y = v1.Z * v2.X - v1.X * v2.Z;
+					int z = v1.X * v2.Y - v1.Y * v2.X;
+					float scale = 1;
+					if (x > short.MaxValue || x < short.MinValue) scale = Math.Abs(x);
+					if ((y > short.MaxValue || y < short.MinValue) && Math.Abs(y) > scale) scale = Math.Abs(y);
+					if ((z > short.MaxValue || z < short.MinValue) && Math.Abs(z) > scale) scale = Math.Abs(z);
+					if (scale != 1) scale = short.MaxValue / scale;
+					return new Vector16((short)(x * scale), (short)(y * scale), (short)(z * scale));
 				}
 			}
 

@@ -420,7 +420,7 @@ namespace Idmr.LfdReader
 							{
 								var vi = lod.MeshVertices[lines[i].Vertex1];
 								var vi2 = lod.MeshVertices[lines[i + 1].Vertex1];
-								short ai = Lod.Vector16.Cross((Lod.Vector16)(vi - v0), (Lod.Vector16)(vi2 - v0)).Magnitude;
+								short ai = Lod.Vector16.Cross((vi - v0).AsVector(), (vi2 - v0).AsVector()).Magnitude;
 								atot += ai;
 								var vsum = v0 + vi + vi2;
 								cx += ai * vsum.X;
