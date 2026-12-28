@@ -8,6 +8,7 @@
  */
 
 /* CHANGE LOG
+ * [NEW] Line.Thickness
  * [NEW] Vertex.AsVector
  * [FIX] Magnitude overflows
  * [NEW] Vector16.Cross
@@ -227,12 +228,17 @@ namespace Idmr.LfdReader
 				{
 					Vertex1 = vertex1;
 					Vertex2 = vertex2;
+					Thickness = 1;
 				}
 
 				/// <summary>Gets the index of the starting vertex.</summary>
 				public int Vertex1 { get; internal set; }
 				/// <summary>Gets the index of the end vertex</summary>
 				public int Vertex2 { get; internal set; }
+
+				/// <summary>Gets the thickness of the line segment.</summary>
+				/// <remarks>For regular polys, will be <b>1</b>. For simple Lines, may be different.</remarks>
+				public byte Thickness { get; internal set; }
 			}
 
 			/// <summary>Represents the data to produce FlightGroup markings on a mesh.</summary>

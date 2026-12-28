@@ -401,7 +401,7 @@ namespace Idmr.LfdReader
 						if (shapeVertexCount == 2)
 						{
 							lines = new Lod.Line[1];
-							lines[0] = new Lod.Line(shapes[s].Data[2], shapes[s].Data[3]);
+							lines[0] = new Lod.Line(shapes[s].Data[2], shapes[s].Data[3]) { Thickness = shapes[s].Data[0] };
 							var v1 = lod.MeshVertices[lines[0].Vertex1];
 							var v2 = lod.MeshVertices[lines[0].Vertex2];
 							shapes[s].Centroid = new Lod.Vertex16((short)((v1.X + v2.X) / 2), (short)((v1.Y + v2.Y) / 2), (short)((v1.Z + v2.Z) / 2));
